@@ -343,6 +343,24 @@ class DiabeticRetinopathyClassifier:
                 "AZURE_STORAGE_SAS_TOKEN is not set; attempting DVC pull with existing remote credentials"
             )
 
+        cache_dir = os.getenv("DVC_CACHE_DIR")
+        if cache_dir:
+            self.logger.info("Using DVC cache directory '%s'", cache_dir)
+            # symlink avoids duplicating the models between the cache and models/
+            for key, value in (("cache.dir", cache_dir), ("cache.type", "symlink,copy")):
+                config_result = subprocess.run(
+                    ["dvc", "config", "--local", key, value],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                if config_result.returncode != 0:
+                    self.logger.warning(
+                        "Failed to set DVC %s. stderr: %s",
+                        key,
+                        (config_result.stderr or "").strip(),
+                    )
+
         self.logger.info("Syncing models from DVC (Azure Blob Storage)...")
         pull_result = subprocess.run(
             ["dvc", "pull", "-q"],

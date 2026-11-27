@@ -7,6 +7,7 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PROCESSING_SERVICE_PORT=5000 \
+    DVC_CACHE_DIR=/app/model-cache \
     DEBIAN_FRONTEND=noninteractive
 
 # Install system dependencies for image processing
@@ -32,8 +33,8 @@ RUN pip install --upgrade pip "setuptools>=80,<81" wheel && \
 # Copy the rest of the flask-app sources
 COPY . .
 
-# Create necessary directories for models and logs
-RUN mkdir -p /app/models /app/logs
+# Create necessary directories for models, DVC cache (PVC mount point) and logs
+RUN mkdir -p /app/models /app/model-cache /app/logs
 
 # Expose Flask API port
 EXPOSE ${PROCESSING_SERVICE_PORT}
