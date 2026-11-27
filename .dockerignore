@@ -70,3 +70,12 @@ target/
 
 # Ipython Notebook
 .ipynb_checkpoints
+
+# Keep the image small: models are pulled by DVC at startup
+models/*.pt
+.dvc/cache
+.dvc/tmp
+final_resized_processed_images/
+logs/
+_Tests/
+docs/
